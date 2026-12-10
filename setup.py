@@ -55,6 +55,7 @@ class build_ext(build_ext_orig):
             f"-DCMAKE_INSTALL_PREFIX={install_dir}",
             "-DENABLE_TEST=OFF",
             "-DENABLE_BENCH=OFF",
+            "-DENABLE_KAT=OFF",
             "-DCMAKE_C_COMPILER=gcc",
             "-DCMAKE_CXX_COMPILER=g++"
         ]
@@ -141,11 +142,12 @@ setup(
     long_description=ld,
     long_description_content_type="text/markdown",
     packages=find_packages(),
-    ext_modules=cythonize(extensions),
+    ext_modules=cythonize(extensions, compiler_directives={"language_level": 3}),
     package_data={
         "pqmagic": [
             "*.pyx", 
             "*.pxd",
+            "*.pxi",
             "*.so",
             "*.dylib",
             "*.dll",

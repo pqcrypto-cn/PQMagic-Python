@@ -1,5 +1,7 @@
 include pqmagic/__init__.py
 include pqmagic/pqmagic.pyx
 include pqmagic/pypqmagic.pxd
+include pqmagic/reference.pxd
+include pqmagic/reference.pxi
 recursive-include pqmagic *
 include README.md

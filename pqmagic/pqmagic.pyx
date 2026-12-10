@@ -6,6 +6,8 @@ from libc.string cimport memcpy
 from libc.stdint cimport uint8_t
 from libc.stddef cimport size_t
 
+include "reference.pxi"
+
 cdef enum sig_label:
     ML_DSA_44
     ML_DSA_65
@@ -116,6 +118,7 @@ PQMAGIC_FAILURE = -1
 
 
 cdef class Sig:
+    cdef object _reference
     cdef public sig_label label
     cdef unsigned char *pk
     cdef unsigned char *sk
@@ -124,6 +127,13 @@ cdef class Sig:
     cdef public size_t signature_size
     
     def __cinit__(self, str name):
+        if name in REFERENCE_SIG_ALGORITHMS:
+            self._reference = _ReferenceSig(name)
+            self.label = <sig_label>-1
+            self.public_key_size = self._reference.public_key_size
+            self.secret_key_size = self._reference.secret_key_size
+            self.signature_size = self._reference.signature_size
+            return
         if name not in sig_label_map:  
             raise ValueError("Invalid algorithm name.")  
         self.label = sig_label_map[name]
@@ -281,6 +291,8 @@ cdef class Sig:
         self.sk = <unsigned char *>malloc(self.secret_key_size)
     
     def keypair(self):
+        if self._reference is not None:
+            return self._reference.keypair()
         if(self.label == ML_DSA_44):
             assert pqmagic.pqmagic_ml_dsa_44_std_keypair(self.pk, self.sk) == 0
         elif(self.label == ML_DSA_65):
@@ -362,6 +374,8 @@ cdef class Sig:
         return self.pk[:self.public_key_size], self.sk[:self.secret_key_size]
     
     def keypair_internal(self, bytes keypair_coins):
+        if self._reference is not None:
+            raise NotImplementedError("Internal deterministic APIs are not exposed for this algorithm")
         if(self.label == ML_DSA_44):
             assert pqmagic.pqmagic_ml_dsa_44_std_keypair_internal(self.pk, self.sk, keypair_coins) == 0
         elif(self.label == ML_DSA_65):
@@ -443,6 +457,8 @@ cdef class Sig:
     # Could be performed with either the self.sk or the input sk parameter,
     # but please enter the sk explicitly when ctx is null but sk is not: sign(m, sk = b'xxxx').
     def sign(self, bytes m, bytes ctx = b'', bytes sk = b''):
+        if self._reference is not None:
+            return self._reference.sign(m, ctx, sk)
 
         cdef size_t mlen = <size_t>len(m)
         cdef size_t ctxlen = <size_t>len(ctx)
@@ -544,6 +560,8 @@ cdef class Sig:
     # Could be performed with either the self.sk or the input sk parameter,
     # but please enter the sk explicitly sk is null but sign_coins is not: sign(m, sign_coins = b'xxxx').
     def sign_internal(self, bytes m, bytes sk = b'', bytes sign_coins = b''):
+        if self._reference is not None:
+            raise NotImplementedError("Internal deterministic APIs are not exposed for this algorithm")
 
         cdef size_t mlen = <size_t>len(m)
         cdef size_t siglen = self.signature_size
@@ -643,6 +661,8 @@ cdef class Sig:
     # Could be performed with either the self.pk or the input pk parameter,
     # but please enter the pk explicitly when ctx is null but pk is not: verify(sig, m, pk = b'xxxx').
     def verify(self, bytes sig, bytes m, bytes ctx = b'', bytes pk = b''):
+        if self._reference is not None:
+            return self._reference.verify(sig, m, ctx, pk)
         try:
             assert <size_t>len(sig) == self.signature_size
         except:
@@ -745,6 +765,8 @@ cdef class Sig:
     # Could be performed with either the self.pk or the input pk parameter,
     # but please enter the pk explicitly when ctx is null but pk is not: verify(sig, m, pk = b'xxxx').
     def verify_internal(self, bytes sig, bytes m, bytes pk = b''):
+        if self._reference is not None:
+            raise NotImplementedError("Internal deterministic APIs are not exposed for this algorithm")
         try:
             assert <size_t>len(sig) == self.signature_size
         except:
@@ -845,6 +867,8 @@ cdef class Sig:
     # Could be performed with either the self.sk or the input sk parameter,
     # but please enter the sk explicitly when ctx is null but sk is not: sign_pack(m, sk = b'xxxx').
     def sign_pack(self, bytes m, bytes ctx = b'', bytes sk = b''):
+        if self._reference is not None:
+            return self._reference.sign_pack(m, ctx, sk)
         cdef size_t mlen = <size_t>len(m)
         cdef size_t ctxlen = <size_t>len(ctx)
         cdef size_t smlen = self.signature_size + mlen + ctxlen
@@ -945,6 +969,8 @@ cdef class Sig:
     # Could be performed with either the self.pk or the input pk parameter,
     # but please enter the pk explicitly when ctx is null but pk is not: sign(m, sm, pk = b'xxx').
     def open(self, bytes m, bytes sm, bytes ctx = b'', bytes pk = b''):
+        if self._reference is not None:
+            return self._reference.open(m, sm, ctx, pk)
         cdef size_t mlen = <size_t>len(m)
         cdef size_t ctxlen = <size_t>len(ctx)
         cdef size_t smlen = self.signature_size + mlen
@@ -1050,6 +1076,7 @@ cdef class Sig:
             free(self.sk)
 
 cdef class Kem:
+    cdef object _reference
     cdef public kem_label label
     cdef unsigned char *pk
     cdef unsigned char *sk
@@ -1059,6 +1086,14 @@ cdef class Kem:
     cdef public size_t shared_secret_size
 
     def __cinit__(self, str name):
+        if name in REFERENCE_KEM_ALGORITHMS:
+            self._reference = _ReferenceKem(name)
+            self.label = <kem_label>-1
+            self.public_key_size = self._reference.public_key_size
+            self.secret_key_size = self._reference.secret_key_size
+            self.ciphertext_size = self._reference.ciphertext_size
+            self.shared_secret_size = self._reference.shared_secret_size
+            return
         if name not in kem_label_map:  
             raise ValueError("Invalid algorithm name.")  
         self.label = kem_label_map[name]
@@ -1118,6 +1153,8 @@ cdef class Kem:
         self.sk = <unsigned char *>malloc(self.secret_key_size)
 
     def keypair(self):
+        if self._reference is not None:
+            return self._reference.keypair()
         if(self.label == ML_KEM_512):
             assert pqmagic.pqmagic_ml_kem_512_std_keypair(self.pk, self.sk) == 0
         elif(self.label == ML_KEM_768):
@@ -1145,6 +1182,8 @@ cdef class Kem:
         return self.pk[:self.public_key_size], self.sk[:self.secret_key_size]
     
     def keypair_internal(self, bytes keypair_coins):
+        if self._reference is not None:
+            raise NotImplementedError("Internal deterministic APIs are not exposed for this algorithm")
         if(self.label == ML_KEM_512):
             assert pqmagic.pqmagic_ml_kem_512_std_keypair_internal(self.pk, self.sk, keypair_coins) == 0
         elif(self.label == ML_KEM_768):
@@ -1171,6 +1210,8 @@ cdef class Kem:
     # return error code (-1) if error occurs, otherwise return target.
     # Could be performed with either the self.pk or the input pk parameter.
     def encaps(self, bytes pk = b''):
+        if self._reference is not None:
+            return self._reference.encaps(pk)
         cdef unsigned char *ss = <unsigned char *>malloc(self.shared_secret_size)
         cdef unsigned char *ct = <unsigned char *>malloc(self.ciphertext_size)
         cdef unsigned char *pk_ptr
@@ -1212,6 +1253,8 @@ cdef class Kem:
     # return error code (-1) if error occurs, otherwise return target.
     # Could be performed with either the self.pk or the input pk parameter.
     def encaps_internal(self, bytes kem_enc_coins, bytes pk = b''):
+        if self._reference is not None:
+            return self._reference.encaps_internal(kem_enc_coins, pk)
         cdef unsigned char *ss = <unsigned char *>malloc(self.shared_secret_size)
         cdef unsigned char *ct = <unsigned char *>malloc(self.ciphertext_size)
         cdef unsigned char *pk_ptr
@@ -1253,6 +1296,8 @@ cdef class Kem:
     # return error code (-1) if error occurs, otherwise return target.
     # Could be performed with either the self.sk or the input sk parameter.
     def decaps(self, bytes ct, bytes sk = b''):
+        if self._reference is not None:
+            return self._reference.decaps(ct, sk)
         try:
             assert <size_t>len(ct) == self.ciphertext_size
         except:
