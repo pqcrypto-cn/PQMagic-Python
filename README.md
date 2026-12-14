@@ -3,6 +3,8 @@
 Python bindings for [PQMagic](https://github.com/pqcrypto-cn/PQMagic), a
 post-quantum cryptography library. The package provides three interfaces:
 
+[License](LICENSE) · [Third-party notices](NOTICE) · [Release notes](CHANGELOG.md) · [Copyright provenance](docs/COPYRIGHT.md) · [Release process](docs/RELEASE_PROCESS.md)
+
 - `Kem`: key encapsulation and decapsulation.
 - `Sig`: signature generation and verification.
 - `Ake`: authenticated key exchange.

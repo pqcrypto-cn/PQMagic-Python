@@ -1,0 +1,78 @@
+PQMagic 1.0.0 — third-party notices
+
+PQMagic project-authored code is licensed under Apache-2.0.
+Bundled third-party code retains its original licenses and copyright notices.
+The root LICENSE does not replace terms in third-party source headers or
+component LICENSE, COPYING and NOTICE files. Preserve those declarations.
+
+Component / location / source / licensing evidence
+
+Keccak / FIPS202
+  hash/keccak/fips202.c and copies in algorithm directories.
+  File headers identify Ronny Van Keer's SUPERCOP implementation
+  (https://bench.cr.yp.to/supercop.html) and TweetFips202 by Gilles Van Assche,
+  Daniel J. Bernstein and Peter Schwabe (https://twitter.com/tweetfips202).
+  These headers describe the source implementations as public domain.
+
+Haraka / BearSSL AES
+  sig/sphincs-a/std/haraka.c, sig/slh_dsa/std/haraka.c and related sources.
+  File header attributes the bitsliced AES implementation to Thomas Pornin,
+  Copyright (c) 2016, and reproduces the MIT permission notice.
+  Source: https://bearssl.org/ and https://github.com/sphincs/sphincsplus
+  Preserve that notice.
+
+PQClean / BearSSL-derived AES
+  kem/qimen-pike/std/src/common/generic/aes_c.c.
+  Source: https://github.com/PQClean/PQClean and https://bearssl.org/
+  File SPDX expression: MIT and Apache-2.0; original MIT notice retained.
+
+SQIsign / QIMEN-PIKE / DPE
+  kem/qimen-pike/std/.
+  Bundled NOTICE credits the SQIsign team (2023), Hyeonhak Kim (2025),
+  Kaizhan Lin (2026), and the QIMEN team (2026).
+  Source: https://github.com/SQISign/the-sqisign
+  Bundled LICENSE is Apache-2.0. The bundled NOTICE separately identifies
+  DPE, Copyright 2004-2024 Patrick Pelissier, Paul Zimmermann, LORIA/INRIA,
+  as LGPL-3.0. Preserve LICENSE, NOTICE and COPYING.LGPL together.
+
+Kyber / Dilithium and derived ML-KEM / ML-DSA implementations
+  kem/kyber, kem/ml_kem, sig/dilithium, sig/ml_dsa.
+  README identifies https://github.com/pq-crystals and
+  https://github.com/open-quantum-safe/liboqs as sources.
+  Preserve original upstream license and copyright declarations.
+
+SPHINCS+ / SLH-DSA / SPHINCS-Alpha
+  sig/slh_dsa and sig/sphincs-a.
+  Source: https://github.com/sphincs/sphincsplus and the NIST SPHINCS-ALPHA
+  submission package documented in test_vectors/README.md.
+  Preserve original upstream license and copyright declarations.
+
+NIST test RNG
+  utils/rng.c and utils/rng.h retain Lawrence E. Bassham (2017) notices.
+  Preserve original terms.
+
+Test vectors
+  test_vectors/slh-dsa: OpenSSL/NIST ACVP source documented in
+  test_vectors/README.md; retain test_vectors/slh-dsa/LICENSE.txt.
+  Other vector sources and modifications are listed in test_vectors/README.md.
+
+Additional imported reference implementations
+  Aigis-Enc+, Aigis-Sig+, NEV, NEV-AKE and ReSolveD-alpha:
+  Preserve all existing declarations; do not apply a project copyright template
+  solely because a file lacks a header.
+
+Additional file-level licenses
+  ReSolveD-alpha parameter directories: MIT SPDX-marked files; bundled XKCP
+  files retain CC0 waivers.
+  Aigis-Enc+ keccak4x/brg_endian.h: Brian Gladman, Copyright (c) 1998-2008;
+  custom permissive license reproduced in that header.
+  Aigis-Sig+ ippcpsm3: retain the Intel Corporation copyright and conditional
+  license terms reproduced in the files.
+  QIMEN-PIKE randombytes_system.c: Daan Sprenkels (2017), MIT.
+  QIMEN-PIKE randombytes_ctrdrbg.c: Apache-2.0 and Unknown (as declared locally).
+  SHA2 in both hash-based signature trees: D. J. Bernstein public-domain code.
+
+External dependencies (not automatically bundled)
+  GMP, OpenSSL and zlib may be required by selected build/test configurations.
+  Binary distribution inventories must record the actual dependency versions
+  and whether dependencies are redistributed or statically linked.

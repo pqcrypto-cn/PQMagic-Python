@@ -5,3 +5,9 @@ include pqmagic/reference.pxd
 include pqmagic/reference.pxi
 recursive-include pqmagic *
 include README.md
+include LICENSE
+include NOTICE
+include HEADER
+include CHANGELOG.md
+include docs/COPYRIGHT.md
+include docs/RELEASE_PROCESS.md
